@@ -1,0 +1,1986 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>LockScreen Studio PRO - استوديو شاشة القفل</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+
+<style>
+:root {
+  --bg-primary: #050508;
+  --bg-secondary: #0c0c10;
+  --bg-card: #12121a;
+  --accent: #00d4aa;
+  --accent-dim: #00a88a;
+  --accent-glow: rgba(0, 212, 170, 0.3);
+  --text-primary: #f0f0f5;
+  --text-muted: #6b6b80;
+  --border: #1e1e2a;
+  --danger: #ff4466;
+  --warning: #ffaa00;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: 'Tajawal', 'Space Grotesk', sans-serif;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  height:100vh;
+  overflow:hidden;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--bg-secondary); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--accent-dim); }
+
+/* ===== TOP BAR ===== */
+.topbar {
+  height:52px;
+  background: linear-gradient(180deg, #0f0f14 0%, #0a0a0e 100%);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  position: relative;
+  z-index: 1000;
+}
+
+.topbar::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent-glow), transparent);
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: -0.5px;
+}
+
+.logo-icon {
+  width: 32px;
+  height: 32px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-dim));
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  padding: 8px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn:hover {
+  background: #1a1a25;
+  border-color: var(--accent-dim);
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent), var(--accent-dim));
+  border: none;
+  color: #000;
+  font-weight: 600;
+}
+
+.btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 20px var(--accent-glow);
+}
+
+.btn-icon {
+  padding: 8px;
+  width: 36px;
+  height: 36px;
+  justify-content: center;
+}
+
+.btn-danger {
+  background: var(--danger);
+  border: none;
+  color: white;
+}
+
+/* ===== MAIN LAYOUT ===== */
+.app {
+  display: flex;
+  height: calc(100vh - 52px - 180px);
+}
+
+/* ===== LEFT PANEL ===== */
+.left-panel {
+  width: 320px;
+  background: var(--bg-secondary);
+  border-left: 1px solid var(--border);
+  overflow-y: auto;
+  padding: 16px;
+  direction: rtl;
+}
+
+.section {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin-bottom: 12px;
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+.section:hover {
+  border-color: rgba(0, 212, 170, 0.2);
+}
+
+.section-header {
+  padding: 14px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: rgba(0, 0, 0, 0.3);
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: all 0.2s ease;
+}
+
+.section-header:hover {
+  color: var(--text-primary);
+  background: rgba(0, 212, 170, 0.05);
+}
+
+.section-header svg {
+  width: 16px;
+  height: 16px;
+  transition: transform 0.3s ease;
+}
+
+.section.collapsed .section-header svg {
+  transform: rotate(90deg);
+}
+
+.section.collapsed .section-content {
+  display: none;
+}
+
+.section-content {
+  padding: 16px;
+}
+
+/* Form Controls */
+.control-group {
+  margin-bottom: 16px;
+}
+
+.control-group:last-child {
+  margin-bottom: 0;
+}
+
+.control-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+
+.control-value {
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--accent);
+  font-size: 11px;
+}
+
+input[type="range"] {
+  width: 100%;
+  height: 6px;
+  -webkit-appearance: none;
+  background: var(--border);
+  border-radius: 3px;
+  outline: none;
+  cursor: pointer;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  background: var(--accent);
+  border-radius: 50%;
+  cursor: pointer;
+  box-shadow: 0 2px 8px var(--accent-glow);
+  transition: transform 0.2s ease;
+}
+
+input[type="range"]::-webkit-slider-thumb:hover {
+  transform: scale(1.2);
+}
+
+input[type="text"], input[type="number"], input[type="file"], select, textarea {
+  width: 100%;
+  padding: 10px 12px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 13px;
+  outline: none;
+  transition: all 0.2s ease;
+}
+
+input[type="text"]:focus, input[type="number"]:focus, select:focus, textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+
+select, textarea {
+  cursor: pointer;
+}
+
+textarea {
+  resize: vertical;
+  min-height: 80px;
+}
+
+.checkbox-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+}
+
+.checkbox {
+  width: 20px;
+  height: 20px;
+  background: var(--bg-secondary);
+  border: 2px solid var(--border);
+  border-radius: 5px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.checkbox.active {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.checkbox svg {
+  width: 12px;
+  height: 12px;
+  color: #000;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.checkbox.active svg {
+  opacity: 1;
+}
+
+/* Color Picker */
+.color-picker-wrap {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.color-swatch {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  border: 2px solid var(--border);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.color-swatch:hover, .color-swatch.active {
+  border-color: var(--accent);
+  transform: scale(1.1);
+}
+
+/* ===== STAGE ===== */
+.stage {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-primary);
+  position: relative;
+  overflow: hidden;
+}
+
+.stage-bg {
+  position: absolute;
+  inset: 0;
+  background: 
+    radial-gradient(ellipse 80% 50% at 50% -20%, rgba(0, 212, 170, 0.08), transparent),
+    radial-gradient(ellipse 60% 40% at 80% 100%, rgba(0, 100, 200, 0.05), transparent);
+}
+
+.grid-overlay {
+  position: absolute;
+  inset: 0;
+  background-image: 
+    linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+  background-size: 40px 40px;
+  opacity: 0.5;
+}
+
+.device {
+  width: 340px;
+  height: 700px;
+  border-radius: 50px;
+  background: #000;
+  position: relative;
+  box-shadow: 
+    0 0 0 3px #1a1a1a,
+    0 0 0 6px #0a0a0a,
+    0 40px 80px rgba(0, 0, 0, 0.8),
+    0 0 100px rgba(0, 212, 170, 0.1);
+  z-index: 10;
+  overflow: hidden;
+}
+
+/* Device notch */
+.device-notch {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 140px;
+  height: 34px;
+  background: #000;
+  border-radius: 20px;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.device-notch::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  background: #1a1a22;
+  border-radius: 50%;
+}
+
+.device-notch::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  background: #1a1a22;
+  border-radius: 50%;
+}
+
+/* LockScreen Render */
+.lockscreen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #1a2a3a 0%, #0a1520 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 60px 20px 30px;
+  overflow: hidden;
+}
+
+/* Custom background (video/image) */
+.custom-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+  filter: brightness(0.7);
+}
+
+/* Animated background orbs */
+.ls-bg {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.ls-bg-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(60px);
+  opacity: 0.5;
+  animation: float 8s ease-in-out infinite;
+}
+
+.ls-bg-orb:nth-child(1) {
+  width: 200px;
+  height: 200px;
+  background: var(--ls-accent, #00d4aa);
+  top: -50px;
+  left: -50px;
+  animation-delay: 0s;
+}
+
+.ls-bg-orb:nth-child(2) {
+  width: 150px;
+  height: 150px;
+  background: #4466ff;
+  bottom: 100px;
+  right: -30px;
+  animation-delay: -3s;
+}
+
+@keyframes float {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(20px, 20px) scale(1.1); }
+}
+
+/* Time display */
+.ls-time {
+  position: relative;
+  z-index: 10;
+  text-align: center;
+  margin-top: 20px;
+  direction: rtl;
+}
+
+.ls-time-value {
+  font-size: 72px;
+  font-weight: 300;
+  letter-spacing: -2px;
+  line-height: 1;
+  text-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+  font-family: 'Space Grotesk', sans-serif;
+}
+
+.ls-date {
+  font-size: 18px;
+  font-weight: 500;
+  margin-top: 8px;
+  opacity: 0.9;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.8;
+  font-family: 'Tajawal', sans-serif;
+}
+
+/* Notifications */
+.ls-notifications {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 280px;
+  overflow: hidden;
+  padding-bottom: 10px;
+}
+
+.notification {
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(20px);
+  border-radius: 16px;
+  padding: 12px;
+  display: flex;
+  gap: 10px;
+  transition: all 0.3s ease;
+  cursor: pointer;
+  direction: rtl;
+  text-align: right;
+}
+
+.notification:hover {
+  background: rgba(255, 255, 255, 0.18);
+  transform: translateX(-4px);
+}
+
+.notif-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.notif-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.notif-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2px;
+}
+
+.notif-app {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  opacity: 0.7;
+}
+
+.notif-time {
+  font-size: 10px;
+  opacity: 0.5;
+}
+
+.notif-title {
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+
+.notif-body {
+  font-size: 12px;
+  opacity: 0.7;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Home indicator */
+.home-indicator {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 120px;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.4);
+  border-radius: 2px;
+  z-index: 10;
+}
+
+/* ===== TIMELINE ===== */
+.timeline {
+  height: 180px;
+  background: var(--bg-secondary);
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+}
+
+.timeline-toolbar {
+  height: 36px;
+  background: rgba(0, 0, 0, 0.3);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  gap: 8px;
+}
+
+.timeline-btn {
+  width: 28px;
+  height: 28px;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text-muted);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.timeline-btn:hover {
+  background: var(--bg-card);
+  color: var(--text-primary);
+  border-color: var(--accent-dim);
+}
+
+.timeline-time {
+  margin-right: auto;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.timeline-time span {
+  color: var(--accent);
+}
+
+.timeline-body {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+}
+
+.timeline-ruler {
+  width: 80px;
+  background: rgba(0, 0, 0, 0.2);
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+}
+
+.track-label {
+  height: 40px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  font-size: 11px;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border);
+}
+
+.timeline-tracks {
+  flex: 1;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.track {
+  height: 40px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  gap: 6px;
+  min-width: max-content;
+  position: relative;
+}
+
+.track::before {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 100px;
+  background: linear-gradient(270deg, rgba(0, 212, 170, 0.05), transparent);
+  pointer-events: none;
+}
+
+.keyframe {
+  height: 28px;
+  padding: 0 12px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  position: relative;
+}
+
+.keyframe:hover {
+  border-color: var(--accent-dim);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.keyframe.active {
+  border-color: var(--accent);
+  box-shadow: 0 0 20px var(--accent-glow);
+}
+
+.keyframe-dot {
+  width: 6px;
+  height: 6px;
+  background: var(--accent);
+  border-radius: 50%;
+}
+
+.keyframe-label {
+  color: var(--text-muted);
+}
+
+.keyframe-duration {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+/* Playhead */
+.playhead {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--accent);
+  z-index: 100;
+  pointer-events: none;
+  box-shadow: 0 0 10px var(--accent);
+}
+
+.playhead::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-top: 8px solid var(--accent);
+}
+
+/* Add keyframe button */
+.add-keyframe {
+  height: 28px;
+  padding: 0 10px;
+  background: transparent;
+  border: 1px dashed var(--border);
+  border-radius: 6px;
+  color: var(--text-muted);
+  font-size: 11px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.add-keyframe:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  border-style: solid;
+}
+
+/* Animations */
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(1.1); }
+}
+
+.recording-indicator {
+  width: 8px;
+  height: 8px;
+  background: var(--danger);
+  border-radius: 50%;
+  animation: pulse 1s ease-in-out infinite;
+}
+
+/* Status indicator */
+.status-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px;
+  background: var(--bg-card);
+  border-radius: 20px;
+  font-size: 11px;
+}
+
+.status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+/* Modal */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0,0,0,0.8);
+  z-index: 2000;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-content {
+  background: var(--bg-card);
+  padding: 24px;
+  border-radius: 16px;
+  width: 90%;
+  max-width: 450px;
+  border: 1px solid var(--border);
+  max-height: 80vh;
+  overflow-y: auto;
+}
+
+.modal-header {
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 16px;
+  color: var(--text-primary);
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .app {
+    flex-direction: column;
+  }
+  .left-panel {
+    width: 100%;
+    height: 300px;
+    border-left: none;
+    border-bottom: 1px solid var(--border);
+  }
+  .device {
+    width: 280px;
+    height: 580px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="logo">
+    <div class="logo-icon">🔐</div>
+    <span>LockScreen Studio</span>
+    <span style="color: var(--accent); font-size: 10px; font-weight: 700; background: rgba(0,212,170,0.15); padding: 2px 6px; border-radius: 4px;">PRO</span>
+  </div>
+  
+  <div class="topbar-actions">
+    <div class="status-bar">
+      <div class="status-dot"></div>
+      <span>جاهز</span>
+    </div>
+    <button class="btn btn-icon" id="undoBtn" title="تراجع">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/>
+      </svg>
+    </button>
+    <button class="btn btn-icon" id="redoBtn" title="إعادة">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3L21 13"/>
+      </svg>
+    </button>
+    <button class="btn" id="saveDesignBtn" title="حفظ التصميم">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+        <polyline points="17 21 17 13 7 13 7 21"/>
+        <polyline points="7 3 7 8 15 8"/>
+      </svg>
+      حفظ
+    </button>
+    <input type="file" id="loadDesignInput" accept=".json" style="display: none;">
+    <button class="btn" id="loadDesignBtn" title="تحميل التصميم">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+        <polyline points="17 8 12 3 7 8"/>
+        <line x1="12" y1="3" x2="12" y2="15"/>
+      </svg>
+      تحميل
+    </button>
+    <button class="btn btn-primary" id="recordBtn" title="تسجيل الفيديو">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+        <circle cx="12" cy="12" r="8"/>
+      </svg>
+      تسجيل
+    </button>
+    <button class="btn btn-primary" id="exportBtn" title="تصدير الفيديو">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+        <polyline points="17 8 12 3 7 8"/>
+        <line x1="12" y1="3" x2="12" y2="15"/>
+      </svg>
+      تصدير
+    </button>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div class="app">
+
+  <!-- LEFT PANEL -->
+  <div class="left-panel">
+    
+    <!-- Scene Settings -->
+    <div class="section" id="sceneSection">
+      <div class="section-header">
+        🎨 إعدادات المشهد
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="section-content">
+        <div class="control-group">
+          <label class="control-label">الخلفية (فيديو/صورة)</label>
+          <input type="file" id="bgFileInput" accept="video/*,image/*">
+        </div>
+        <div class="control-group">
+          <label class="control-label">نمط الخلفية</label>
+          <select id="bgStyle">
+            <option value="gradient">تدرج لوني</option>
+            <option value="blur">كرات ضبابية</option>
+            <option value="minimal">بسيط</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label class="control-label">لون التمييز</label>
+          <div class="color-picker-wrap">
+            <div class="color-swatch active" style="background: #00d4aa;" data-color="#00d4aa"></div>
+            <div class="color-swatch" style="background: #4466ff;" data-color="#4466ff"></div>
+            <div class="color-swatch" style="background: #ff6b6b;" data-color="#ff6b6b"></div>
+            <div class="color-swatch" style="background: #ffd93d;" data-color="#ffd93d"></div>
+            <div class="color-swatch" style="background: #c084fc;" data-color="#c084fc"></div>
+            <div class="color-swatch" style="background: #fb7185;" data-color="#fb7185"></div>
+          </div>
+        </div>
+        <div class="control-group">
+          <label class="control-label">
+            شدة الضبابية
+            <span class="control-value" id="blurValue">60px</span>
+          </label>
+          <input type="range" id="blurSlider" min="0" max="100" value="60">
+        </div>
+      </div>
+    </div>
+
+    <!-- Time & Date -->
+    <div class="section" id="timeSection">
+      <div class="section-header">
+        ⏰ الوقت والتاريخ
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="section-content">
+        <div class="control-group">
+          <label class="control-label">صيغة الوقت</label>
+          <select id="timeFormat">
+            <option value="12">12 ساعة</option>
+            <option value="24">24 ساعة</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label class="control-label">وقت مخصص</label>
+          <input type="text" id="customTime" placeholder="09:41" maxlength="5">
+        </div>
+        <div class="control-group">
+          <label class="control-label">
+            سماكة الخط
+            <span class="control-value" id="fontWeightValue">300</span>
+          </label>
+          <input type="range" id="fontWeightSlider" min="100" max="700" step="100" value="300">
+        </div>
+        <div class="checkbox-group">
+          <div class="checkbox active" id="showDate">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <span style="font-size: 13px;">إظهار التاريخ</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Notifications -->
+    <div class="section" id="notifSection">
+      <div class="section-header">
+        🔔 الإشعارات
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="section-content">
+        <div class="checkbox-group">
+          <div class="checkbox active" id="showNotifs">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <span style="font-size: 13px;">إظهار الإشعارات</span>
+        </div>
+        <div class="control-group">
+          <label class="control-label">عدد الإشعارات</label>
+          <select id="notifCount">
+            <option value="1">1</option>
+            <option value="2" selected>2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label class="control-label">
+            الشفافية
+            <span class="control-value" id="notifOpacityValue">12%</span>
+          </label>
+          <input type="range" id="notifOpacitySlider" min="5" max="40" value="12">
+        </div>
+        <button class="btn" style="width: 100%; margin-top: 8px;" id="addNotifBtn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+          إضافة إشعار مخصص
+        </button>
+      </div>
+    </div>
+
+    <!-- Sound Settings -->
+    <div class="section" id="soundSection">
+      <div class="section-header">
+        🔊 إعدادات الصوت
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="section-content">
+        <div class="control-group">
+          <label class="control-label">صوت الإشعار</label>
+          <select id="notifSound">
+            <option value="default">افتراضي iPhone</option>
+            <option value="message">نغمة رسالة</option>
+            <option value="email">صوت بريد</option>
+            <option value="custom">مخصص (رفع)</option>
+          </select>
+        </div>
+        <div class="control-group" id="customSoundUpload" style="display: none;">
+          <label class="control-label">رفع صوت (MP3/WAV)</label>
+          <input type="file" id="soundInput" accept="audio/*">
+        </div>
+        <div class="control-group">
+          <label class="control-label">
+            مستوى الصوت
+            <span class="control-value" id="volumeValue">80%</span>
+          </label>
+          <input type="range" id="volumeSlider" min="0" max="100" value="80">
+        </div>
+        <div class="checkbox-group">
+          <div class="checkbox active" id="soundEnabled">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <span style="font-size: 13px;">تفعيل الصوت</span>
+        </div>
+        <button class="btn" id="testSoundBtn" style="width: 100%; margin-top: 8px;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/>
+          </svg>
+          اختبار الصوت
+        </button>
+      </div>
+    </div>
+
+    <!-- Animation -->
+    <div class="section collapsed" id="animSection">
+      <div class="section-header">
+        🎬 الحركة
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="section-content">
+        <div class="control-group">
+          <label class="control-label">تأثير الدخول</label>
+          <select id="entranceEffect">
+            <option value="fade">تلاشي</option>
+            <option value="slide">انزلاق للأعلى</option>
+            <option value="scale">تكبير</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label class="control-label">
+            المدة
+            <span class="control-value" id="animDurationValue">0.5s</span>
+          </label>
+          <input type="range" id="animDurationSlider" min="1" max="20" value="5">
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- STAGE -->
+  <div class="stage">
+    <div class="stage-bg"></div>
+    <div class="grid-overlay"></div>
+    
+    <div class="device" id="device">
+      <div class="device-notch"></div>
+      
+      <div class="lockscreen" id="lockscreen">
+        <div class="ls-bg" id="lsBg">
+          <div class="ls-bg-orb"></div>
+          <div class="ls-bg-orb"></div>
+        </div>
+        
+        <div class="ls-time">
+          <div class="ls-time-value" id="timeDisplay">12:02</div>
+          <div class="ls-date" id="dateDisplay">
+            <span>الأربعاء، 22 إبريل</span>
+            <span>5 ذو القعدة 1447</span>
+          </div>
+        </div>
+        
+        <div class="ls-notifications" id="notifications">
+          <!-- Notifications will be rendered here -->
+        </div>
+        
+        <div class="home-indicator"></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- TIMELINE -->
+<div class="timeline">
+  <div class="timeline-toolbar">
+    <button class="timeline-btn" id="skipStartBtn" title="البداية">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+        <polygon points="19 20 9 12 19 4 19 20"/><line x1="5" y1="19" x2="5" y2="5" stroke="currentColor" stroke-width="2"/>
+      </svg>
+    </button>
+    <button class="timeline-btn" id="playTimelineBtn" title="تشغيل">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+        <polygon points="5 3 19 12 5 21 5 3"/>
+      </svg>
+    </button>
+    <button class="timeline-btn" id="skipEndBtn" title="النهاية">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+        <polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19" stroke="currentColor" stroke-width="2"/>
+      </svg>
+    </button>
+    <div class="timeline-time"><span id="currentTime">00:00</span> / <span id="totalTime">00:10</span></div>
+  </div>
+  
+  <div class="timeline-body">
+    <div class="timeline-ruler">
+      <div class="track-label">الوقت</div>
+      <div class="track-label">الخلفية</div>
+      <div class="track-label">الإشعارات</div>
+      <div class="track-label">التأثيرات</div>
+    </div>
+    
+    <div class="timeline-tracks" id="timelineTracks">
+      <div class="track" id="trackTime"></div>
+      <div class="track" id="trackBg"></div>
+      <div class="track" id="trackNotifs"></div>
+      <div class="track" id="trackEffects"></div>
+      <div class="playhead" id="playhead" style="right: 120px;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Custom Notification Modal -->
+<div class="modal-overlay" id="notifModal">
+  <div class="modal-content">
+    <div class="modal-header">إضافة إشعار مخصص</div>
+    
+    <div class="control-group">
+      <label class="control-label">اسم التطبيق</label>
+      <input type="text" id="notifApp" placeholder="WhatsApp">
+    </div>
+    
+    <div class="control-group">
+      <label class="control-label">العنوان</label>
+      <input type="text" id="notifTitle" placeholder="رسالة جديدة">
+    </div>
+    
+    <div class="control-group">
+      <label class="control-label">النص</label>
+      <textarea id="notifBody" placeholder="نص الرسالة..."></textarea>
+    </div>
+    
+    <div class="control-group">
+      <label class="control-label">الأيقونة (emoji)</label>
+      <input type="text" id="notifIcon" placeholder="💬" maxlength="2">
+    </div>
+    
+    <div style="display: flex; gap: 8px; margin-top: 16px;">
+      <button id="saveNotif" class="btn btn-primary" style="flex: 1;">حفظ</button>
+      <button id="cancelNotif" class="btn" style="flex: 1;">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== DATA =====
+const notificationsData = [
+  { app: 'الرسائل', icon: '💬', color: '#34c759', title: 'سارة', body: 'هلا! راح تجي الليلة؟', time: 'الآن' },
+  { app: 'البريد', icon: '✉️', color: '#007aff', title: 'النشرة الأسبوعية', body: 'ملخص أخبار الأسبوع جاهز للقراءة...', time: 'الآن' },
+  { app: 'التقويم', icon: '📅', color: '#ff3b30', title: 'اجتماع بعد 30 دقيقة', body: 'اجتماع الفريق - غرفة A', time: 'الآن' },
+  { app: 'تويتر', icon: '🐦', color: '#1da1f2', title: 'متابع جديد', body: 'شخص بدأ متابعتك!', time: 'الآن' }
+];
+
+const keyframesData = {
+  time: [
+    { id: 1, label: 'إظهار الوقت', duration: '0:02', active: true },
+    { id: 2, label: 'تلاشي', duration: '0:03' }
+  ],
+  bg: [
+    { id: 3, label: 'بداية الخلفية', duration: '0:00', active: true },
+    { id: 4, label: 'تغيير اللون', duration: '0:05' }
+  ],
+  notifs: [
+    { id: 5, label: 'إشعار 1', duration: '0:03', active: true },
+    { id: 6, label: 'إشعار 2', duration: '0:05' },
+    { id: 7, label: 'إشعار 3', duration: '0:07' }
+  ],
+  effects: [
+    { id: 8, label: 'ضبابية', duration: '0:00', active: true }
+  ]
+};
+
+// ===== STATE =====
+let state = {
+  accentColor: '#00d4aa',
+  blurIntensity: 60,
+  timeFormat: '12',
+  customTime: '',
+  fontWeight: 300,
+  showDate: true,
+  showNotifs: true,
+  notifCount: 2,
+  notifOpacity: 12,
+  bgStyle: 'blur',
+  isPlaying: false,
+  playheadPosition: 120,
+  entranceEffect: 'fade'
+};
+
+let customNotifications = [];
+let audioState = {
+  isEnabled: true,
+  volume: 0.8,
+  currentSound: 'default',
+  customSoundFile: null,
+  audioContext: null,
+  notificationSounds: {}
+};
+
+let mediaRecorder;
+let recordedChunks = [];
+let isRecording = false;
+
+// ===== ELEMENTS =====
+const elements = {
+  timeDisplay: document.getElementById('timeDisplay'),
+  dateDisplay: document.getElementById('dateDisplay'),
+  notifications: document.getElementById('notifications'),
+  lsBg: document.getElementById('lsBg'),
+  playhead: document.getElementById('playhead'),
+  currentTime: document.getElementById('currentTime'),
+  blurSlider: document.getElementById('blurSlider'),
+  blurValue: document.getElementById('blurValue'),
+  fontWeightSlider: document.getElementById('fontWeightSlider'),
+  fontWeightValue: document.getElementById('fontWeightValue'),
+  notifOpacitySlider: document.getElementById('notifOpacitySlider'),
+  notifOpacityValue: document.getElementById('notifOpacityValue'),
+  animDurationSlider: document.getElementById('animDurationSlider'),
+  animDurationValue: document.getElementById('animDurationValue'),
+  volumeSlider: document.getElementById('volumeSlider'),
+  volumeValue: document.getElementById('volumeValue')
+};
+
+// ===== INITIALIZE =====
+function init() {
+  initAudioSystem();
+  renderNotifications();
+  renderTimeline();
+  updateTime();
+  setupEventListeners();
+  updateAccentColor(state.accentColor);
+  
+  setInterval(updateTime, 1000);
+  animateEntrance();
+}
+
+// ===== AUDIO SYSTEM =====
+function initAudioSystem() {
+  try {
+    audioState.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+    loadDefaultSounds();
+  } catch (err) {
+    console.warn('Web Audio API not supported:', err);
+  }
+}
+
+function loadDefaultSounds() {
+  audioState.notificationSounds = {
+    'default': createDefaultNotificationSound(),
+    'message': createMessageSound(),
+    'email': createEmailSound()
+  };
+}
+
+function createDefaultNotificationSound() {
+  return {
+    play: function() {
+      if (!audioState.isEnabled || !audioState.audioContext) return;
+      
+      const ctx = audioState.audioContext;
+      const oscillator = ctx.createOscillator();
+      const gainNode = ctx.createGain();
+      
+      oscillator.connect(gainNode);
+      gainNode.connect(ctx.destination);
+      
+      oscillator.frequency.value = 800;
+      oscillator.type = 'sine';
+      
+      gainNode.gain.setValueAtTime(audioState.volume * 0.3, ctx.currentTime);
+      gainNode.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.15);
+      
+      oscillator.start(ctx.currentTime);
+      oscillator.stop(ctx.currentTime + 0.15);
+    }
+  };
+}
+
+function createMessageSound() {
+  return {
+    play: function() {
+      if (!audioState.isEnabled || !audioState.audioContext) return;
+      
+      const ctx = audioState.audioContext;
+      
+      [0, 0.1].forEach((delay, index) => {
+        const oscillator = ctx.createOscillator();
+        const gainNode = ctx.createGain();
+        
+        oscillator.connect(gainNode);
+        gainNode.connect(ctx.destination);
+        
+        oscillator.frequency.value = index === 0 ? 880 : 1100;
+        oscillator.type = 'sine';
+        
+        const startTime = ctx.currentTime + delay;
+        gainNode.gain.setValueAtTime(0, startTime);
+        gainNode.gain.linearRampToValueAtTime(audioState.volume * 0.3, startTime + 0.05);
+        gainNode.gain.exponentialRampToValueAtTime(0.01, startTime + 0.15);
+        
+        oscillator.start(startTime);
+        oscillator.stop(startTime + 0.15);
+      });
+    }
+  };
+}
+
+function createEmailSound() {
+  return {
+    play: function() {
+      if (!audioState.isEnabled || !audioState.audioContext) return;
+      
+      const ctx = audioState.audioContext;
+      const oscillator = ctx.createOscillator();
+      const gainNode = ctx.createGain();
+      
+      oscillator.connect(gainNode);
+      gainNode.connect(ctx.destination);
+      
+      oscillator.frequency.value = 600;
+      oscillator.type = 'triangle';
+      
+      gainNode.gain.setValueAtTime(audioState.volume * 0.25, ctx.currentTime);
+      gainNode.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.3);
+      
+      oscillator.start(ctx.currentTime);
+      oscillator.stop(ctx.currentTime + 0.3);
+    }
+  };
+}
+
+function playNotificationSound() {
+  const sound = audioState.notificationSounds[audioState.currentSound];
+  if (sound) {
+    sound.play();
+  }
+}
+
+function handleCustomSoundUpload(file) {
+  if (!file || !audioState.audioContext) return;
+  
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    audioState.audioContext.decodeAudioData(e.target.result, function(buffer) {
+      audioState.notificationSounds['custom'] = {
+        play: function() {
+          if (!audioState.isEnabled) return;
+          
+          const source = audioState.audioContext.createBufferSource();
+          const gainNode = audioState.audioContext.createGain();
+          
+          source.buffer = buffer;
+          source.connect(gainNode);
+          gainNode.connect(audioState.audioContext.destination);
+          
+          gainNode.gain.value = audioState.volume;
+          
+          source.start(0);
+        }
+      };
+      
+      audioState.currentSound = 'custom';
+      audioState.customSoundFile = file;
+    });
+  };
+  
+  reader.readAsArrayBuffer(file);
+}
+
+// ===== RENDER NOTIFICATIONS =====
+function renderNotifications() {
+  const container = elements.notifications;
+  container.innerHTML = '';
+  
+  if (!state.showNotifs) return;
+  
+  const count = parseInt(state.notifCount);
+  const opacity = state.notifOpacity / 100;
+  
+  const allNotifications = [...customNotifications, ...notificationsData].slice(0, count);
+  
+  allNotifications.forEach((notif, index) => {
+    const el = document.createElement('div');
+    el.className = 'notification';
+    el.style.background = `rgba(255, 255, 255, ${opacity})`;
+    el.style.animationDelay = `${index * 0.1}s`;
+    
+    setTimeout(() => {
+      playNotificationSound();
+    }, index * 100);
+    
+    el.innerHTML = `
+      <div class="notif-content">
+        <div class="notif-header">
+          <span class="notif-time">${notif.time || 'الآن'}</span>
+          <span class="notif-app">${notif.app}</span>
+        </div>
+        <div class="notif-title">${notif.title}</div>
+        <div class="notif-body">${notif.body}</div>
+      </div>
+      <div class="notif-icon" style="background: ${notif.color}20; color: ${notif.color};">
+        ${notif.icon}
+      </div>
+    `;
+    container.appendChild(el);
+  });
+}
+
+// ===== RENDER TIMELINE =====
+function renderTimeline() {
+  const tracks = {
+    time: document.getElementById('trackTime'),
+    bg: document.getElementById('trackBg'),
+    notifs: document.getElementById('trackNotifs'),
+    effects: document.getElementById('trackEffects')
+  };
+  
+  Object.entries(tracks).forEach(([key, track]) => {
+    track.innerHTML = '';
+    keyframesData[key].forEach(kf => {
+      const el = document.createElement('div');
+      el.className = `keyframe ${kf.active ? 'active' : ''}`;
+      el.innerHTML = `
+        <div class="keyframe-dot"></div>
+        <span class="keyframe-label">${kf.label}</span>
+        <span class="keyframe-duration">${kf.duration}</span>
+      `;
+      el.addEventListener('click', () => selectKeyframe(key, kf.id));
+      track.appendChild(el);
+    });
+    
+    const addBtn = document.createElement('button');
+    addBtn.className = 'add-keyframe';
+    addBtn.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> إضافة`;
+    track.appendChild(addBtn);
+  });
+}
+
+function selectKeyframe(track, id) {
+  Object.values(keyframesData).forEach(trackData => {
+    trackData.forEach(kf => kf.active = false);
+  });
+  
+  const kf = keyframesData[track].find(k => k.id === id);
+  if (kf) {
+    kf.active = true;
+    renderTimeline();
+  }
+}
+
+// ===== UPDATE TIME =====
+function updateTime() {
+  const now = new Date();
+  let hours = now.getHours();
+  let minutes = now.getMinutes();
+  
+  if (state.customTime) {
+    const [h, m] = state.customTime.split(':');
+    hours = parseInt(h) || hours;
+    minutes = parseInt(m) || minutes;
+  }
+  
+  if (state.timeFormat === '12') {
+    const period = hours >= 12 ? 'م' : 'ص';
+    hours = hours % 12 || 12;
+    elements.timeDisplay.textContent = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`;
+  } else {
+    elements.timeDisplay.textContent = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`;
+  }
+  
+  // Gregorian date in Arabic
+  const gregorianOptions = { weekday: 'long', day: 'numeric', month: 'long' };
+  const gregorianDate = now.toLocaleDateString('ar-SA', gregorianOptions);
+  
+  // Hijri date
+  const hijriDate = getHijriDate();
+  
+  elements.dateDisplay.innerHTML = `<span>${gregorianDate}</span><span>${hijriDate}</span>`;
+  elements.dateDisplay.style.display = state.showDate ? 'flex' : 'none';
+  
+  elements.timeDisplay.style.fontWeight = state.fontWeight;
+}
+
+function getHijriDate() {
+  const now = new Date();
+  try {
+    return new Intl.DateTimeFormat('ar-SA-u-nu-arab', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+      calendar: 'islamic-umalqura'
+    }).format(now);
+  } catch (e) {
+    // Fallback if Hijri calendar not supported
+    return '5 ذو القعدة 1447';
+  }
+}
+
+// ===== UPDATE ACCENT COLOR =====
+function updateAccentColor(color) {
+  state.accentColor = color;
+  document.documentElement.style.setProperty('--accent', color);
+  
+  const orbs = document.querySelectorAll('.ls-bg-orb');
+  if (orbs[0]) {
+    orbs[0].style.background = color;
+  }
+  
+  elements.lsBg.style.setProperty('--ls-accent', color);
+}
+
+// ===== EVENT LISTENERS =====
+function setupEventListeners() {
+  // Section collapse
+  document.querySelectorAll('.section-header').forEach(header => {
+    header.addEventListener('click', () => {
+      header.parentElement.classList.toggle('collapsed');
+    });
+  });
+  
+  // Checkboxes
+  document.querySelectorAll('.checkbox').forEach(cb => {
+    cb.addEventListener('click', () => {
+      cb.classList.toggle('active');
+      const id = cb.id;
+      if (id === 'showDate') {
+        state.showDate = cb.classList.contains('active');
+        updateTime();
+      } else if (id === 'showNotifs') {
+        state.showNotifs = cb.classList.contains('active');
+        renderNotifications();
+      } else if (id === 'soundEnabled') {
+        audioState.isEnabled = cb.classList.contains('active');
+      }
+    });
+  });
+  
+  // Color swatches
+  document.querySelectorAll('.color-swatch').forEach(swatch => {
+    swatch.addEventListener('click', () => {
+      document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('active'));
+      swatch.classList.add('active');
+      updateAccentColor(swatch.dataset.color);
+    });
+  });
+  
+  // Sliders
+  elements.blurSlider.addEventListener('input', (e) => {
+    state.blurIntensity = e.target.value;
+    elements.blurValue.textContent = `${e.target.value}px`;
+    const orbs = document.querySelectorAll('.ls-bg-orb');
+    orbs.forEach(orb => {
+      orb.style.filter = `blur(${e.target.value}px)`;
+    });
+  });
+  
+  elements.fontWeightSlider.addEventListener('input', (e) => {
+    state.fontWeight = e.target.value;
+    elements.fontWeightValue.textContent = e.target.value;
+    elements.timeDisplay.style.fontWeight = e.target.value;
+  });
+  
+  elements.notifOpacitySlider.addEventListener('input', (e) => {
+    state.notifOpacity = e.target.value;
+    elements.notifOpacityValue.textContent = `${e.target.value}%`;
+    renderNotifications();
+  });
+  
+  elements.animDurationSlider.addEventListener('input', (e) => {
+    elements.animDurationValue.textContent = `${e.target.value / 10}s`;
+  });
+  
+  elements.volumeSlider.addEventListener('input', (e) => {
+    audioState.volume = e.target.value / 100;
+    elements.volumeValue.textContent = `${e.target.value}%`;
+  });
+  
+  // Selects
+  document.getElementById('bgStyle').addEventListener('change', (e) => {
+    state.bgStyle = e.target.value;
+  });
+  
+  document.getElementById('timeFormat').addEventListener('change', (e) => {
+    state.timeFormat = e.target.value;
+    updateTime();
+  });
+  
+  document.getElementById('customTime').addEventListener('input', (e) => {
+    state.customTime = e.target.value;
+    updateTime();
+  });
+  
+  document.getElementById('notifCount').addEventListener('change', (e) => {
+    state.notifCount = e.target.value;
+    renderNotifications();
+  });
+  
+  document.getElementById('notifSound').addEventListener('change', (e) => {
+    audioState.currentSound = e.target.value;
+    const customUpload = document.getElementById('customSoundUpload');
+    customUpload.style.display = e.target.value === 'custom' ? 'block' : 'none';
+  });
+  
+  document.getElementById('soundInput').addEventListener('change', (e) => {
+    if (e.target.files[0]) {
+      handleCustomSoundUpload(e.target.files[0]);
+    }
+  });
+  
+  // Background file upload
+  document.getElementById('bgFileInput').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (file) {
+      const url = URL.createObjectURL(file);
+      const lockscreen = document.getElementById('lockscreen');
+      
+      // Remove existing custom background
+      const existingBg = lockscreen.querySelector('.custom-bg');
+      if (existingBg) existingBg.remove();
+      
+      if (file.type.startsWith('video/')) {
+        const video = document.createElement('video');
+        video.className = 'custom-bg';
+        video.src = url;
+        video.autoplay = true;
+        video.loop = true;
+        video.muted = true;
+        video.style.zIndex = '0';
+        lockscreen.insertBefore(video, lockscreen.firstChild);
+      } else if (file.type.startsWith('image/')) {
+        const img = document.createElement('img');
+        img.className = 'custom-bg';
+        img.src = url;
+        img.style.zIndex = '0';
+        lockscreen.insertBefore(img, lockscreen.firstChild);
+      }
+    }
+  });
+  
+  // Play buttons
+  document.getElementById('playTimelineBtn').addEventListener('click', togglePlay);
+  
+  // Export button
+  document.getElementById('exportBtn').addEventListener('click', () => {
+    alert('سيتم تصدير الفيديو قريباً! استخدم زر التسجيل بدلاً من ذلك.');
+  });
+  
+  // Record button
+  document.getElementById('recordBtn').addEventListener('click', toggleRecording);
+  
+  // Save/Load design
+  document.getElementById('saveDesignBtn').addEventListener('click', saveDesign);
+  document.getElementById('loadDesignBtn').addEventListener('click', () => {
+    document.getElementById('loadDesignInput').click();
+  });
+  document.getElementById('loadDesignInput').addEventListener('change', (e) => {
+    if (e.target.files[0]) {
+      loadDesignFromFile(e.target.files[0]);
+    }
+  });
+  
+  // Test sound
+  document.getElementById('testSoundBtn').addEventListener('click', () => {
+    playNotificationSound();
+  });
+  
+  // Custom notification modal
+  document.getElementById('addNotifBtn').addEventListener('click', () => {
+    document.getElementById('notifModal').style.display = 'flex';
+  });
+  
+  document.getElementById('cancelNotif').addEventListener('click', () => {
+    document.getElementById('notifModal').style.display = 'none';
+    clearNotifForm();
+  });
+  
+  document.getElementById('saveNotif').addEventListener('click', saveCustomNotification);
+  
+  // Close modal on outside click
+  document.getElementById('notifModal').addEventListener('click', (e) => {
+    if (e.target.id === 'notifModal') {
+      document.getElementById('notifModal').style.display = 'none';
+      clearNotifForm();
+    }
+  });
+}
+
+function saveCustomNotification() {
+  const app = document.getElementById('notifApp').value;
+  const title = document.getElementById('notifTitle').value;
+  const body = document.getElementById('notifBody').value;
+  const icon = document.getElementById('notifIcon').value || '🔔';
+  
+  if (app && title && body) {
+    customNotifications.unshift({
+      app,
+      icon,
+      color: '#00d4aa',
+      title,
+      body,
+      time: 'الآن'
+    });
+    
+    renderNotifications();
+    document.getElementById('notifModal').style.display = 'none';
+    clearNotifForm();
+  } else {
+    alert('الرجاء ملء جميع الحقول المطلوبة');
+  }
+}
+
+function clearNotifForm() {
+  document.getElementById('notifApp').value = '';
+  document.getElementById('notifTitle').value = '';
+  document.getElementById('notifBody').value = '';
+  document.getElementById('notifIcon').value = '';
+}
+
+// ===== RECORDING =====
+async function toggleRecording() {
+  if (!isRecording) {
+    await startRecording();
+  } else {
+    stopRecording();
+  }
+}
+
+async function startRecording() {
+  try {
+    const device = document.getElementById('device');
+    const videoStream = device.captureStream ? device.captureStream() : 
+                       device.mozCaptureStream ? device.mozCaptureStream() : null;
+    
+    if (!videoStream) {
+      alert('المتصفح لا يدعم تسجيل الشاشة');
+      return;
+    }
+    
+    recordedChunks = [];
+    mediaRecorder = new MediaRecorder(videoStream, {
+      mimeType: 'video/webm;codecs=vp9'
+    });
+    
+    mediaRecorder.ondataavailable = function(event) {
+      if (event.data.size > 0) {
+        recordedChunks.push(event.data);
+      }
+    };
+    
+    mediaRecorder.onstop = function() {
+      const blob = new Blob(recordedChunks, { type: 'video/webm' });
+      const url = URL.createObjectURL(blob);
+      downloadVideo(url);
+    };
+    
+    mediaRecorder.start(1000);
+    isRecording = true;
+    
+    const btn = document.getElementById('recordBtn');
+    btn.innerHTML = '<div class="recording-indicator" style="display: inline-block; width: 8px; height: 8px; background: white; border-radius: 50%; margin-left: 6px;"></div> إيقاف';
+    btn.classList.add('btn-danger');
+    
+  } catch (err) {
+    console.error('Recording error:', err);
+    alert('خطأ في بدء التسجيل: ' + err.message);
+  }
+}
+
+function stopRecording() {
+  if (mediaRecorder && isRecording) {
+    mediaRecorder.stop();
+    isRecording = false;
+    
+    const btn = document.getElementById('recordBtn');
+    btn.innerHTML = `
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+        <circle cx="12" cy="12" r="8"/>
+      </svg>
+      تسجيل
+    `;
+    btn.classList.remove('btn-danger');
+  }
+}
+
+function downloadVideo(url) {
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `lockscreen_${Date.now()}.webm`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+// ===== SAVE/LOAD DESIGN =====
+function saveDesign() {
+  const design = {
+    state: state,
+    customNotifications: customNotifications,
+    timestamp: Date.now()
+  };
+  
+  localStorage.setItem('lockscreenDesign', JSON.stringify(design));
+  
+  const blob = new Blob([JSON.stringify(design, null, 2)], {type: 'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `design_${Date.now()}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  
+  alert('تم حفظ التصميم بنجاح!');
+}
+
+function loadDesignFromFile(file) {
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const design = JSON.parse(e.target.result);
+      state = {...state, ...design.state};
+      customNotifications = design.customNotifications || [];
+      init();
+      alert('تم تحميل التصميم بنجاح!');
+    } catch (err) {
+      alert('خطأ في تحميل الملف');
+    }
+  };
+  reader.readAsText(file);
+}
+
+// ===== PLAY ANIMATION =====
+function togglePlay() {
+  state.isPlaying = !state.isPlaying;
+  
+  if (state.isPlaying) {
+    playAnimation();
+  }
+}
+
+function playAnimation() {
+  const startTime = Date.now();
+  const duration = 10000;
+  
+  function animate() {
+    if (!state.isPlaying) return;
+    
+    const elapsed = Date.now() - startTime;
+    const progress = Math.min(elapsed / duration, 1);
+    
+    const trackWidth = document.getElementById('timelineTracks').scrollWidth - 80;
+    const position = 120 + (trackWidth - 120) * progress;
+    elements.playhead.style.right = `${position}px`;
+    
+    const seconds = Math.floor(elapsed / 1000);
+    const ms = Math.floor((elapsed % 1000) / 10);
+    elements.currentTime.textContent = `${seconds.toString().padStart(2, '0')}:${ms.toString().padStart(2, '0')}`;
+    
+    if (progress < 1) {
+      requestAnimationFrame(animate);
+    } else {
+      state.isPlaying = false;
+    }
+  }
+  
+  requestAnimationFrame(animate);
+}
+
+// ===== ENTRANCE ANIMATION =====
+function animateEntrance() {
+  const device = document.getElementById('device');
+  device.style.opacity = '0';
+  device.style.transform = 'scale(0.9) translateY(20px)';
+  device.style.transition = 'all 0.8s cubic-bezier(0.16, 1, 0.3, 1)';
+  
+  setTimeout(() => {
+    device.style.opacity = '1';
+    device.style.transform = 'scale(1) translateY(0)';
+  }, 100);
+  
+  document.querySelectorAll('.section').forEach((section, index) => {
+    section.style.opacity = '0';
+    section.style.transform = 'translateX(20px)';
+    section.style.transition = 'all 0.5s cubic-bezier(0.16, 1, 0.3, 1)';
+    
+    setTimeout(() => {
+      section.style.opacity = '1';
+      section.style.transform = 'translateX(0)';
+    }, 200 + index * 100);
+  });
+}
+
+// ===== START =====
+document.addEventListener('DOMContentLoaded', init);
+</script>
+
+</body>
+</html>
+
